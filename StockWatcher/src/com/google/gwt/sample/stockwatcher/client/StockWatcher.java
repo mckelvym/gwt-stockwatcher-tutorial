@@ -240,7 +240,37 @@ public class StockWatcher implements EntryPoint
 
 			url = URL.encode(url);
 
-			// Send request to server and catch any errors.
+			/**
+			 * Send request to server and catch any errors.
+			 *
+			 * RequestBuilder is the core class you'll need for constructing and
+			 * sending HTTP requests. Its constructor has parameters for
+			 * specifying the HTTP method of the request (GET, POST, etc.) and
+			 * the URL (the URL utility class is handy for escaping invalid
+			 * characters). Once you have a RequestBuilder object, you can use
+			 * its methods to set the username, password, and timeout interval.
+			 * You can also set any number of headers in the HTTP request.
+			 *
+			 * Once the HTTP request is ready, call the server using the
+			 * sendRequest(String, RequestCallback) method. The RequestCallback
+			 * argument you pass will handle the response or the error that
+			 * results. When a request completes normally, your
+			 * onResponseReceived(Request, Response) method is invoked. Details
+			 * of the response (for example, status code, HTTP headers, and
+			 * response text) can be retrieved from the Response argument. Note
+			 * that the onResponseReceived(Request, Response) method is called
+			 * even if the HTTP status code is something other than 200
+			 * (success). If the call does not complete normally, the
+			 * onError(Request, Throwable) method gets called, with the second
+			 * parameter describing the type error that occurred.
+			 *
+			 * As noted before, all HTTP calls in GWT are asynchronous, so the
+			 * code following the call to sendRequest(String, RequestCallback)
+			 * will be executed immediately, not after the server responds to
+			 * the HTTP request. You can use the Request object that is returned
+			 * from sendRequest(String, RequestCallback) to monitor the status
+			 * of the call, and cancel it if necessary.
+			 */
 			final RequestBuilder builder = new RequestBuilder(
 					RequestBuilder.GET, url);
 
@@ -261,6 +291,14 @@ public class StockWatcher implements EntryPoint
 					{
 						if (200 == response.getStatusCode())
 						{
+							/**
+							 * Once you receive the response from the server
+							 * using Response.getText(), it's up to you to
+							 * process it. If your response is encoded in XML or
+							 * JSON, you can use the XML library and the JSON
+							 * library or overlay types, respectively, to
+							 * process it.
+							 */
 							updateTable(JsonUtils
 									.<JsArray<StockData>> safeEval(response
 											.getText()));
