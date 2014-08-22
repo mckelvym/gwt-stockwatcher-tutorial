@@ -1,45 +1,63 @@
 package com.google.gwt.sample.stockwatcher.client;
 
-public class StockPrice {
+import java.io.Serializable;
 
-  private String symbol;
-  private double price;
-  private double change;
+public class StockPrice implements Serializable
+{
 
-  public StockPrice() {
-  }
+	/**
+	 * @see #get TODO
+	 * @since Aug 22, 2014
+	 */
+	private static final long	serialVersionUID	= 6920472853042767550L;
+	private double				change;
+	private double				price;
+	private String				symbol;
 
-  public StockPrice(String symbol, double price, double change) {
-    this.symbol = symbol;
-    this.price = price;
-    this.change = change;
-  }
+	public StockPrice()
+	{
+	}
 
-  public String getSymbol() {
-    return this.symbol;
-  }
+	public StockPrice(final String symbol, final double price,
+			final double change)
+	{
+		this.symbol = symbol;
+		this.price = price;
+		this.change = change;
+	}
 
-  public double getPrice() {
-    return this.price;
-  }
+	public double getChange()
+	{
+		return this.change;
+	}
 
-  public double getChange() {
-    return this.change;
-  }
+	public double getChangePercent()
+	{
+		return 100.0 * this.change / this.price;
+	}
 
-  public double getChangePercent() {
-    return 100.0 * this.change / this.price;
-  }
+	public double getPrice()
+	{
+		return this.price;
+	}
 
-  public void setSymbol(String symbol) {
-    this.symbol = symbol;
-  }
+	public String getSymbol()
+	{
+		return this.symbol;
+	}
 
-  public void setPrice(double price) {
-    this.price = price;
-  }
+	public void setChange(final double change)
+	{
+		this.change = change;
+	}
 
-  public void setChange(double change) {
-    this.change = change;
-  }
+	public void setPrice(final double price)
+	{
+		this.price = price;
+	}
+
+	public void setSymbol(final String symbol)
+	{
+		this.symbol = symbol;
+	}
 }
