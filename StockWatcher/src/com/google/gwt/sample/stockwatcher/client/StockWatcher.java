@@ -2,14 +2,23 @@ package com.google.gwt.sample.stockwatcher.client;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 
 import com.google.gwt.core.client.EntryPoint;
 import com.google.gwt.core.client.GWT;
+import com.google.gwt.core.client.JsArray;
+import com.google.gwt.core.client.JsonUtils;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
 import com.google.gwt.event.dom.client.KeyCodes;
 import com.google.gwt.event.dom.client.KeyPressEvent;
 import com.google.gwt.event.dom.client.KeyPressHandler;
+import com.google.gwt.http.client.Request;
+import com.google.gwt.http.client.RequestBuilder;
+import com.google.gwt.http.client.RequestCallback;
+import com.google.gwt.http.client.RequestException;
+import com.google.gwt.http.client.Response;
+import com.google.gwt.http.client.URL;
 import com.google.gwt.i18n.client.DateTimeFormat;
 import com.google.gwt.i18n.client.NumberFormat;
 import com.google.gwt.user.client.Random;
@@ -27,12 +36,16 @@ import com.google.gwt.user.client.ui.VerticalPanel;
 public class StockWatcher implements EntryPoint
 {
 
+	private static final String		JSON_URL			= GWT.getModuleBaseURL()
+																+ "stockPricesJSON?q=";
+
 	private static final int		REFRESH_INTERVAL	= 5000;								// ms
+
 	/**
 	 * @see #get TODO
 	 * @since Aug 22, 2014
 	 */
-	private static final boolean	USE_ASYNC_SERVER	= true;
+	private static final UpdateType	UPDATE_TYPE			= UpdateType.JSON;
 
 	private final HorizontalPanel	addPanel			= new HorizontalPanel();
 
@@ -108,6 +121,17 @@ public class StockWatcher implements EntryPoint
 		// Get the stock price.
 		refreshWatchList();
 
+	}
+
+	/**
+	 * If can't get JSON, display error message.
+	 *
+	 * @param error
+	 */
+	private void displayError(final String error)
+	{
+		errorMsgLabel.setText("Error: " + error);
+		errorMsgLabel.setVisible(true);
 	}
 
 	/**
@@ -194,7 +218,67 @@ public class StockWatcher implements EntryPoint
 	 */
 	private void refreshWatchList()
 	{
-		if (USE_ASYNC_SERVER)
+		if (UPDATE_TYPE.equals(UpdateType.JSON))
+		{
+			if (stocks.size() == 0)
+			{
+				return;
+			}
+
+			String url = JSON_URL;
+
+			// Append watch list stock symbols to query URL.
+			final Iterator<String> iter = stocks.iterator();
+			while (iter.hasNext())
+			{
+				url += iter.next();
+				if (iter.hasNext())
+				{
+					url += "+";
+				}
+			}
+
+			url = URL.encode(url);
+
+			// Send request to server and catch any errors.
+			final RequestBuilder builder = new RequestBuilder(
+					RequestBuilder.GET, url);
+
+			try
+			{
+				builder.sendRequest(null, new RequestCallback()
+				{
+					@Override
+					public void onError(final Request p_Request,
+							final Throwable exception)
+					{
+						displayError("Couldn't retrieve JSON");
+					}
+
+					@Override
+					public void onResponseReceived(final Request p_Request,
+							final Response response)
+					{
+						if (200 == response.getStatusCode())
+						{
+							updateTable(JsonUtils
+									.<JsArray<StockData>> safeEval(response
+											.getText()));
+						}
+						else
+						{
+							displayError("Couldn't retrieve JSON ("
+									+ response.getStatusText() + ")");
+						}
+					}
+				});
+			}
+			catch (final RequestException e)
+			{
+				displayError("Couldn't retrieve JSON");
+			}
+		}
+		else if (UPDATE_TYPE.equals(UpdateType.GWT_RPC))
 		{
 			// Initialize the service proxy.
 			if (stockPriceSvc == null)
@@ -232,7 +316,7 @@ public class StockWatcher implements EntryPoint
 			// Make the call to the stock price service.
 			stockPriceSvc.getPrices(stocks.toArray(new String[0]), callback);
 		}
-		else
+		else if (UPDATE_TYPE.equals(UpdateType.CLIENT))
 		{
 			final double MAX_PRICE = 100.0; // $100.00
 			final double MAX_PRICE_CHANGE = 0.02; // +/- 2%
@@ -249,6 +333,72 @@ public class StockWatcher implements EntryPoint
 
 			updateTable(prices);
 		}
+	}
+
+	/**
+	 * Update the Price and Change fields for all rows in the stock table.
+	 *
+	 * @param prices
+	 *            Stock data for all rows.
+	 */
+	@SuppressWarnings("deprecation")
+	private void updateTable(final JsArray<StockData> prices)
+	{
+		for (int i = 0; i < prices.length(); i++)
+		{
+			updateTable(prices.get(i));
+		}
+
+		// Display timestamp showing last refresh.
+		lastUpdatedLabel.setText("Last update : "
+				+ DateTimeFormat.getMediumDateTimeFormat().format(new Date()));
+
+		// Clear any errors.
+		errorMsgLabel.setVisible(false);
+	}
+
+	/**
+	 * Update a single row in the stock table.
+	 *
+	 * @param price
+	 *            Stock data for a single row.
+	 */
+	private void updateTable(final StockData price)
+	{
+		// Make sure the stock is still in the stock table.
+		if (!stocks.contains(price.getSymbol()))
+		{
+			return;
+		}
+
+		final int row = stocks.indexOf(price.getSymbol()) + 1;
+
+		// Format the data in the Price and Change fields.
+		final String priceText = NumberFormat.getFormat("#,##0.00").format(
+				price.getPrice());
+		final NumberFormat changeFormat = NumberFormat
+				.getFormat("+#,##0.00;-#,##0.00");
+		final String changeText = changeFormat.format(price.getChange());
+		final String changePercentText = changeFormat.format(price
+				.getChangePercent());
+
+		// Populate the Price and Change fields with new data.
+		stocksFlexTable.setText(row, 1, priceText);
+		final Label changeWidget = (Label) stocksFlexTable.getWidget(row, 2);
+		changeWidget.setText(changeText + " (" + changePercentText + "%)");
+
+		// Change the color of text in the Change field based on its value.
+		String changeStyleName = "noChange";
+		if (price.getChangePercent() < -0.1f)
+		{
+			changeStyleName = "negativeChange";
+		}
+		else if (price.getChangePercent() > 0.1f)
+		{
+			changeStyleName = "positiveChange";
+		}
+
+		changeWidget.setStyleName(changeStyleName);
 	}
 
 	/**
@@ -301,6 +451,7 @@ public class StockWatcher implements EntryPoint
 	 * @param prices
 	 *            Stock data for all rows.
 	 */
+	@SuppressWarnings("deprecation")
 	private void updateTable(final StockPrice[] prices)
 	{
 		for (final StockPrice price : prices)
