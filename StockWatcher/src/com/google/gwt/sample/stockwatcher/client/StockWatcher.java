@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 
+import com.google.common.collect.Lists;
 import com.google.gwt.core.client.EntryPoint;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.JsArray;
@@ -33,6 +34,8 @@ import com.google.gwt.user.client.ui.RootPanel;
 import com.google.gwt.user.client.ui.TextBox;
 import com.google.gwt.user.client.ui.VerticalPanel;
 
+import de.vogella.gwt.module.model.Person;
+
 public class StockWatcher implements EntryPoint
 {
 
@@ -61,7 +64,7 @@ public class StockWatcher implements EntryPoint
 
 	private StockPriceServiceAsync	stockPriceSvc		= GWT.create(StockPriceService.class);
 
-	private final ArrayList<String>	stocks				= new ArrayList<String>();
+	private final ArrayList<String>	stocks				= Lists.newArrayList();
 
 	private final FlexTable			stocksFlexTable		= new FlexTable();
 
@@ -140,6 +143,9 @@ public class StockWatcher implements EntryPoint
 	@Override
 	public void onModuleLoad()
 	{
+		final Person p = new Person();
+		p.setFirstName("There");
+		Window.alert("Hi " + p.getFirstName() + "!");
 		// Create table for stock data.
 		stocksFlexTable.setText(0, 0, "Symbol");
 		stocksFlexTable.setText(0, 1, "Price");
