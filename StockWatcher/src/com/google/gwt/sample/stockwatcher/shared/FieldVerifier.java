@@ -2,7 +2,9 @@ package com.google.gwt.sample.stockwatcher.shared;
 
 /**
  * <p>
- * FieldVerifier validates that the name the user enters is valid.
+ * FieldVerifier validates that the name the user enters is valid. (This is not
+ * currently used in StockWatcher, but is included in the default template that
+ * is generated)
  * </p>
  * <p>
  * This class is in the <code>shared</code> package because we use it in both
@@ -31,16 +33,16 @@ public class FieldVerifier
 	 * ensure that usernames, passwords, email addresses, URLs, and other fields
 	 * have the proper syntax.
 	 *
-	 * @param name
+	 * @param p_Name
 	 *            the name to validate
 	 * @return true if valid, false if invalid
 	 */
-	public static boolean isValidName(final String name)
+	public static boolean isValidName(final String p_Name)
 	{
-		if (name == null)
+		if (p_Name == null)
 		{
 			return false;
 		}
-		return name.length() > 3;
+		return p_Name.length() > 3;
 	}
 }

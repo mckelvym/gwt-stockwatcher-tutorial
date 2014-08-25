@@ -3,6 +3,9 @@ package com.google.gwt.sample.stockwatcher.client;
 import com.google.gwt.core.client.JavaScriptObject;
 
 /**
+ * Represents a stock ticker, its price, and its latest change. JSON / JSNI
+ * version.
+ *
  * (1) StockData is a subclass of JavaScriptObject, a marker type that GWT uses
  * to denote JavaScript objects. JavaScriptObject gets special treatment from
  * the GWT compiler and development mode code server. Its purpose is to provide
@@ -42,26 +45,60 @@ import com.google.gwt.core.client.JavaScriptObject;
  */
 class StockData extends JavaScriptObject
 {
-	// Overlay types always have protected, zero argument constructors.
+	/**
+	 * Overlay types always have protected, zero argument constructors.
+	 *
+	 * @since Aug 25, 2014
+	 */
 	protected StockData()
 	{
 	}
 
+	/**
+	 * Get the change value. JSNI method. When the client-side code is compiled
+	 * to JavaScript, the Java methods are replaced with the JavaScript exactly
+	 * as you write it inside the tokens.
+	 *
+	 * @return the change value
+	 * @since Aug 25, 2014
+	 */
 	public final native double getChange() /*-{
 		return this.change;
 	}-*/;
 
-	// Non-JSNI method to return change percentage.
+	/**
+	 * Get the change percent.
+	 *
+	 * <b>Note</b>: Non-JSNI method to return change percentage.
+	 *
+	 * @return the change percent
+	 * @since Aug 25, 2014
+	 */
 	public final double getChangePercent()
 	{
 		return 100.0 * getChange() / getPrice();
 	}
 
+	/**
+	 * Get the last price. JSNI method. When the client-side code is compiled to
+	 * JavaScript, the Java methods are replaced with the JavaScript exactly as
+	 * you write it inside the tokens.
+	 *
+	 * @return the last price
+	 * @since Aug 25, 2014
+	 */
 	public final native double getPrice() /*-{
 		return this.price;
 	}-*/;
 
-	// JSNI methods to get stock data.
+	/**
+	 * Get the symbol. JSNI method. When the client-side code is compiled to
+	 * JavaScript, the Java methods are replaced with the JavaScript exactly as
+	 * you write it inside the tokens.
+	 *
+	 * @return the symbol
+	 * @since Aug 25, 2014
+	 */
 	public final native String getSymbol() /*-{
 		return this.symbol;
 	}-*/;
