@@ -1,0 +1,7 @@
+.DS_Store
+.idea
+*~
+/lib/
+/StockWatcher/war/stockwatcher/
+/StockWatcher/war/WEB-INF/deploy/
+/StockWatcher/war/WEB-INF/lib/
