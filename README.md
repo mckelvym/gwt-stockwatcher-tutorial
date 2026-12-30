@@ -13,6 +13,8 @@ This repository has two Eclipse projects:
 
 ## StockWatcher
 
+![The StockWatcher page with one stock in the table](doc/stockwatcher.png)
+
 StockWatcher is a web page that shows a table of stock prices. You type a stock symbol and click **Add** to add a stock to the table. The page gets new prices every 2 seconds. Each row shows the price and the change. Each row has a button that removes the stock.
 
 The application has three methods to get the prices. The constant `UPDATE_TYPE` in [`StockWatcher.java`](StockWatcher/src/com/google/gwt/sample/stockwatcher/client/StockWatcher.java) selects the method:
