@@ -119,5 +119,5 @@ Known limitations:
 
 ## Credits
 
-- StockWatcher comes from the [GWT tutorial](https://www.gwtproject.org/doc/latest/tutorial/index.html) by the GWT Project.
-- The `de.vogella.gwt.module.model` module comes from a GWT tutorial by Lars Vogel ([vogella](https://www.vogella.com/)).
+- StockWatcher comes from the [GWT tutorial](https://www.gwtproject.org/doc/latest/tutorial/index.html) by the GWT Project. The [GWT terms](https://www.gwtproject.org/terms.html) put the GWT sample code under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The text of the tutorial, from which most of the comments come, is under the [Creative Commons Attribution 3.0 License](https://creativecommons.org/licenses/by/3.0/).
+- The `de.vogella.gwt.module.model` module comes from a GWT tutorial by Lars Vogel ([vogella](https://www.vogella.com/)). The [vogella license](https://www.vogella.com/license.html) puts the example source code under the [Eclipse Public License 2.0](https://www.eclipse.org/legal/epl-2.0/).
